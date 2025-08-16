@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Spiderman Game</title>
+  <style>
+    body{ margin:0; }
+    canvas{ background:#f0f0f0; display:block; margin:0 auto;}
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="900" height="400"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx    = canvas.getContext("2d");
+
+    // === Spiderman ===
+    let spidey = { x:80,  y:300, w:40, h:60, speed:3 };
+    let target = { x:spidey.x, y:spidey.y };
+
+    // === Binalar ===
+    let buildings = [];
+    for (let x=0; x < 900; x += 230){
+      let bh = Math.floor(Math.random()*80)+90;
+      buildings.push({x:x, y:400-bh, w:230, h:bh});
+    }
+
+    // === Canavarlar ===
+    let monsters = [];
+    let monsterTimer = 0;
+
+    // Fare ile hedef belirle
+    canvas.addEventListener("click", e=>{
+      const rect = canvas.getBoundingClientRect();
+      target.x = e.clientX - rect.left - spidey.w/2;
+      target.y = e.clientY - rect.top  - spidey.h/2;
+    });
+
+    function moveSpidey(){
+      let dx = target.x - spidey.x;
+      let dy = target.y - spidey.y;
+      let dist = Math.hypot(dx,dy);
+      if (dist > 2){
+        spidey.x += dx/dist * spidey.speed;
+        spidey.y += dy/dist * spidey.speed;
+      }
+    }
+
+    function update()
+    {
+      moveSpidey();
+
+      // Sonsuz bina kaydırma
+      buildings.forEach(b=>{
+        b.x -= 2;
+        if(b.x + b.w < 0){
+          b.x = 900;
+          b.h = Math.floor(Math.random()*80)+90;
+          b.y = 400 - b.h;
+        }
+      });
+
+      // Canavar çıkart
+      monsterTimer++;
+      if(monsterTimer > 120){
+        monsterTimer = 0;
+        let y = Math.floor(Math.random()*3);
+        let h = 50;
+        let posY = 400 - (100 + y*50);
+        monsters.push({ x:900, y:posY, w:50, h:50 });
+      }
+
+      // Canavarları kaydır
+      monsters.forEach((m,i)=>{
+        m.x -= 4;
+        if(m.x + m.w < 0) monsters.splice(i,1);
+
+        // Çarpışma kontrolü
+        if(m.x < spidey.x + spidey.w &&
+           m.x + m.w > spidey.x &&
+           m.y < spidey.y + spidey.h &&
+           m.y + m.h > spidey.y){
+             alert("Spiderman yakalandı!");
+             document.location.reload();
+        }
+      });
+
+      draw();
+      requestAnimationFrame(update);
+    }
+
+    function draw(){
+      ctx.clearRect(0,0,900,400);
+
+      // Binalar
+      buildings.forEach(b=>{
+         ctx.fillStyle="gray";
+         ctx.fillRect(b.x,b.y,b.w,b.h);
+      });
+      // Spiderman
+      ctx.fillStyle="red";
+      ctx.fillRect(spidey.x, spidey.y, spidey.w, spidey.h);
+
+      // Canavarlar
+      ctx.fillStyle="blue";
+      monsters.forEach(m => {
+         ctx.fillRect(m.x,m.y,m.w,m.h);
+      });
+    }
+
+    // Başlat
+    update();
+  </script>
+</body>
+</html>
